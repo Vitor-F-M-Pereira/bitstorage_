@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "2d63c423-e4d6-4c8b-87da-ed6d19307ef7"
+      }
+    },
+    "android": {
+      "package": "com.vitor_pereira.bitstorage",
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "plugins": [
+      "./plugins/withImmersiveNavigation"
+    ]
+  }
+}

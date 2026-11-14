@@ -1,0 +1,8 @@
+azure-functions
+pandas
+numpy
+scikit-learn
+requests
+google-auth
+cryptography
+firebase-admin>=6.5,<8

@@ -1,0 +1,234 @@
+rules_version = '2';
+
+// PROPOSTA QA - nao publicar sem testes de integracao e revisao final.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function perfilExiste() {
+      return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function ativo() {
+      return perfilExiste() && perfil().ativo == true;
+    }
+
+    function admin() {
+      return ativo() && perfil().tipoUsuario == 'administrador';
+    }
+
+    function cozinheiro() {
+      return ativo() && perfil().tipoUsuario == 'cozinheiro';
+    }
+
+    function equipe() {
+      return admin() || cozinheiro();
+    }
+
+    function doadorVerificado() {
+      return ativo()
+        && perfil().tipoUsuario == 'doador'
+        && request.auth.token.email_verified == true;
+    }
+
+    function texto(valor, min, max) {
+      return valor is string && valor.size() >= min && valor.size() <= max;
+    }
+
+    function telefone(valor) {
+      return valor is string && valor.matches('^[0-9]{10,11}$');
+    }
+
+    function cadastroProprioDoador(id) {
+      return logado() && request.auth.uid == id
+        && request.resource.data.keys().hasOnly([
+          'nome', 'email', 'telefone', 'tipoUsuario', 'ativo', 'criadoEm', 'atualizadoEm'
+        ])
+        && request.resource.data.keys().hasAll([
+          'nome', 'email', 'telefone', 'tipoUsuario', 'ativo', 'criadoEm', 'atualizadoEm'
+        ])
+        && request.resource.data.tipoUsuario == 'doador'
+        && request.resource.data.ativo == true
+        && request.resource.data.email == request.auth.token.email
+        && texto(request.resource.data.nome, 3, 80)
+        && telefone(request.resource.data.telefone)
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+    }
+
+    match /usuarios/{id} {
+      allow get: if logado() && (request.auth.uid == id || admin());
+      allow list: if admin();
+      allow create: if admin() || cadastroProprioDoador(id);
+      allow update: if admin() || (
+        doadorVerificado() && request.auth.uid == id
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['nome', 'telefone', 'atualizadoEm'])
+        && texto(request.resource.data.nome, 3, 80)
+        && telefone(request.resource.data.telefone)
+      );
+      allow delete: if admin();
+    }
+
+    function saldoValido() {
+      return request.resource.data.quantidade is number
+        && request.resource.data.quantidade >= 0;
+    }
+
+    match /alimentos/{id} {
+      // DOCUMENTO INTERNO: inclui dados de doadores e precos.
+      allow read: if equipe();
+      allow create, update: if equipe() && saldoValido();
+      allow delete: if admin();
+    }
+
+    match /movimentacoes/{id} {
+      allow read: if equipe();
+      allow create: if equipe()
+        && request.resource.data.tipo is string
+        && (admin() || request.resource.data.tipo in [
+          'entrada', 'saida', 'edicao', 'descarte'
+        ]);
+      // Historico preservado; somente correcao de campos especificos.
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['quantidadeCorrigida', 'corrigidoEm']);
+      allow delete: if false;
+    }
+
+    match /doacoes/{id} {
+      allow read: if equipe();
+      allow create: if equipe();
+      allow update, delete: if admin();
+    }
+
+    match /doadores/{id} {
+      // Cozinheiro precisa consultar e atualizar dados no cadastro de doacoes.
+      allow read: if equipe();
+      allow create, update: if equipe();
+      allow delete: if admin();
+    }
+
+    match /itensPrioritarios/{id} {
+      // Lista manual de necessidades pode ser vista na area publica.
+      allow read: if true;
+      allow create, update, delete: if admin();
+    }
+
+    function planejamentoValido() {
+      return request.resource.data.keys().hasOnly([
+        'data', 'semana', 'titulo', 'ingredientesTexto', 'observacoes',
+        'atualizadoEm', 'atualizadoPor', 'criadoEm', 'criadoPor'
+      ])
+        && texto(request.resource.data.data, 10, 10)
+        && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && texto(request.resource.data.semana, 10, 10)
+        && request.resource.data.semana.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && texto(request.resource.data.titulo, 1, 120)
+        && texto(request.resource.data.ingredientesTexto, 0, 3000)
+        && texto(request.resource.data.observacoes, 0, 600)
+        && request.resource.data.atualizadoPor == request.auth.uid
+        && request.resource.data.atualizadoEm == request.time;
+    }
+
+    match /planejamento_cozinha/{id} {
+      allow read: if equipe();
+      allow create: if equipe() && planejamentoValido()
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.criadoEm == request.time;
+      allow update: if equipe() && planejamentoValido()
+        && request.resource.data.criadoPor == resource.data.criadoPor
+        && request.resource.data.criadoEm == resource.data.criadoEm;
+      allow delete: if admin() || (
+        cozinheiro() && resource.data.criadoPor == request.auth.uid
+      );
+    }
+
+    function intencaoPublicaValida(id) {
+      return request.resource.data.keys().hasOnly([
+        'protocolo', 'nomeDoador', 'contato', 'contatoOriginal',
+        'produto', 'nomeProduto', 'item', 'quantidade', 'quantidadeTexto',
+        'tipoQuantidade', 'validade', 'validadeData', 'observacao',
+        'status', 'origem', 'criadoEm', 'atualizadoEm'
+      ])
+        && request.resource.data.keys().hasAll([
+          'protocolo', 'nomeDoador', 'contato', 'contatoOriginal',
+          'produto', 'nomeProduto', 'item', 'quantidade', 'quantidadeTexto',
+          'tipoQuantidade', 'validade', 'validadeData', 'observacao',
+          'status', 'origem', 'criadoEm', 'atualizadoEm'
+        ])
+        && request.resource.data.protocolo == id
+        && texto(request.resource.data.protocolo, 12, 80)
+        && texto(request.resource.data.nomeDoador, 3, 80)
+        && telefone(request.resource.data.contato)
+        && texto(request.resource.data.contatoOriginal, 10, 30)
+        && texto(request.resource.data.item, 2, 80)
+        && request.resource.data.produto == request.resource.data.item
+        && request.resource.data.nomeProduto == request.resource.data.item
+        && request.resource.data.quantidade is number
+        && request.resource.data.quantidade > 0
+        && texto(request.resource.data.quantidadeTexto, 1, 40)
+        && texto(request.resource.data.tipoQuantidade, 1, 30)
+        && texto(request.resource.data.validade, 0, 20)
+        && texto(request.resource.data.observacao, 0, 300)
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.origem == 'formulario_publico'
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+    }
+
+    function intencaoDoadorValida(id) {
+      return doadorVerificado()
+        && request.resource.data.keys().hasOnly([
+          'protocolo', 'nomeDoador', 'contato', 'contatoOriginal',
+          'produto', 'nomeProduto', 'item', 'categoria', 'categoriaGeral',
+          'quantidade', 'quantidadeTexto', 'tipoQuantidade', 'validade',
+          'validadeData', 'observacao', 'status', 'origem', 'doadorUid',
+          'criadoEm', 'atualizadoEm'
+        ])
+        && request.resource.data.protocolo == id
+        && request.resource.data.doadorUid == request.auth.uid
+        && texto(request.resource.data.nomeDoador, 3, 80)
+        && texto(request.resource.data.item, 2, 80)
+        && request.resource.data.quantidade is number
+        && request.resource.data.quantidade > 0
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.origem == 'area_doador'
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+    }
+
+    match /intencoes_doacao/{id} {
+      // Criacao publica controlada (sem leitura publica).
+      allow create: if intencaoPublicaValida(id) || intencaoDoadorValida(id);
+      allow get, list: if admin() || (
+        doadorVerificado() && resource.data.doadorUid == request.auth.uid
+      );
+      allow update, delete: if admin();
+    }
+
+    // Colecao provisoria para futura publicacao de resumos SEM dados internos.
+    match /necessidades_publicas/{id} {
+      allow read: if true;
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly([
+          'nome', 'motivo', 'tipoQuantidade', 'categoriaGeral',
+          'nivel', 'atualizadoEm'
+        ])
+        && texto(request.resource.data.nome, 2, 80);
+      allow delete: if admin();
+    }
+
+    // Sem autorizacao para colecoes nao declaradas.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

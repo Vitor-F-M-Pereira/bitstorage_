@@ -1,35 +1,62 @@
-# BitStorage — Casa da Criança
+# BitStorage
 
-Aplicativo de controle de despensa criado em React Native, Expo Router e Firebase. Inclui login por perfis (administrador, cozinheiro e doador), estoque por lotes e FEFO, validade e descarte, doações, histórico e correções, planejamento semanal e assistente da cozinha. A API Python (`bitstorage-kmeans-api-grupo/`) implementa a análise K-Means e a rota do chatbot via Gemini/Azure.
+# Gerenciador de Despensa - Casa da Criança
 
-## Instalação (Windows ou macOS)
+## 📌 Sobre o Projeto
 
-1. Instale uma versão Node.js LTS compatível com **Expo SDK 54** e abra a pasta `bitstorage-main` no VS Code.
-2. No terminal da pasta, rode `npm ci` para instalar as versões do `package-lock.json`.
-3. Rode `npx expo start --web --clear` para testar no navegador ou `npx expo start --clear` para testar em dispositivo.
-4. Para o APK de testes, use `eas build -p android --profile preview --clear-cache` com o EAS configurado.
+O BitStorage é um aplicativo desenvolvido para auxiliar no controle de estoque da ONG **Casa da Criança**, permitindo o cadastro, acompanhamento e organização de alimentos, produtos de higiene e itens de limpeza recebidos por doação ou compra.
 
-Não rode `npm install expo@latest` ou `expo-router@latest` neste projeto sem planejar uma atualização de SDK.
+O objetivo principal do projeto é facilitar a rotina da instituição, ajudando no controle de entrada e saída de produtos, acompanhamento de validade, organização do estoque e apoio na tomada de decisão sobre quais itens precisam de mais atenção.
 
-## Testes
+Além disso, o sistema também conta com uma proposta de uso de **Machine Learning**, utilizando agrupamento de dados para identificar padrões nas doações e auxiliar a ONG a entender melhor o perfil dos itens recebidos.
 
-- `npm run test:logica` — testes de busca, planejamento, lotes e movimentações, sem acesso ao Firebase.
-- `node tests/teste_conversas.cjs` — testes adicionais de interpretação do assistente (se aplicáveis ao código atual).
-- `python -m unittest discover -s tests -p 'test*.py'` — testes simulados da API Python (requer bibliotecas Python correspondentes).
+---
 
-A execução de testes simulados não comprova a conexão real com Firebase, Azure ou Gemini. Antes de publicar APK, valide login e permissões por perfil e movimentações com dados fictícios.
+## 🎯 Objetivo
 
-## Estrutura
+Desenvolver um aplicativo simples, intuitivo e funcional para melhorar a gestão da despensa da ONG, reduzindo desperdícios e facilitando o controle dos produtos disponíveis.
 
-- `app/` — telas e rotas Expo Router; **não remova arquivos só porque não são importados**: rotas podem ser acessadas por caminho.
-- `components/` — componentes de interface.
-- `services/` — Firebase, estoque, auditoria de movimentações e assistente.
-- `styles/` e `assets/` — estilos e imagens do app.
-- `bitstorage-kmeans-api-grupo/` — Azure Functions Python, clusterização e chatbot.
-- `tests/` — testes locais; `firestore.rules` — regras de acesso que precisam ser revisadas antes de qualquer publicação.
+---
 
-## Tamanho do projeto
+## 🧩 Funcionalidades
 
-A pasta `node_modules/` não acompanha a distribuição em ZIP, porque pode ser reconstruída com `npm ci`. A pasta `.git/` e o cache `.expo/` também ficam fora do pacote, sem afetar o código. **A pasta `node_modules` voltará a ocupar espaço no computador após instalar as dependências; isso é normal.** A instalação em Android precisa ser medida separadamente com um APK/AAB de produção.
+- Cadastro de produtos no estoque;
+- Registro de entrada de itens por doação ou compra;
+- Registro de saída e consumo de produtos;
+- Controle de quantidade disponível;
+- Acompanhamento de data de validade;
+- Identificação de produtos próximos ao vencimento;
+- Visualização do estoque atual;
+- Controle de usuários por tipo de acesso;
+- Área administrativa para gerenciamento do sistema;
+- Inserção de dados simulados para testes;
+- Análise de padrões de doações utilizando clusterização.
 
-Veja `RELATORIO_LIMPEZA.md` para auditoria e critérios da limpeza.
+---
+
+## 🧠 Machine Learning
+
+O projeto utiliza uma proposta de **clusterização** para analisar os dados de doações e identificar padrões entre os itens recebidos.
+
+A técnica escolhida foi o **K-Means**, com o objetivo de agrupar doações de acordo com características como:
+
+- Categoria do produto;
+- Quantidade recebida;
+- Período da doação;
+- Frequência de entrada;
+- Tipo de item doado.
+
+Com isso, a ONG pode entender melhor quais produtos são mais recebidos em determinados períodos e quais itens precisam ser solicitados com mais frequência.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+- React Native;
+- Expo;
+- Expo Router;
+- Firebase Authentication;
+- Firebase Firestore;
+- JavaScript / TypeScript;
+- GitHub;
+- VS Code.

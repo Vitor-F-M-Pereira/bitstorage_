@@ -13,7 +13,7 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -33,7 +33,7 @@ import {
   segundaDaSemana,
   verificarIngrediente,
 } from "../../services/planejamentoUtils";
-import { colors } from "../../styles/globalStyles";
+import { colors , useThemeRevision} from "../../styles/globalStyles";
 
 type Refeicao = {
   id: string;
@@ -72,6 +72,16 @@ const campo = {
 } as const;
 
 export default function PlanejamentoCozinha() {
+  useThemeRevision();
+  const formularioRef = useRef<ScrollView>(null);
+  const ajustarCampo = () => {
+    const campoFocado = TextInput.State.currentlyFocusedInput?.();
+    if (!campoFocado || Platform.OS === "web") return;
+    requestAnimationFrame(() => {
+      try { (formularioRef.current as any)?.scrollResponderScrollNativeHandleToKeyboard?.(campoFocado, 160, true); }
+      catch { /* Se o calendário mudou durante o foco, não precisa rolar. */ }
+    });
+  };
   const [mes, setMes] = useState(() => inicioMes(new Date()));
   const [diaEscolhido, setDiaEscolhido] = useState(dataHoje);
   const [refeicoes, setRefeicoes] = useState<Refeicao[]>([]);
@@ -285,10 +295,11 @@ export default function PlanejamentoCozinha() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.fundo }} behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.fundo }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <ScrollFormulario
+      ref={formularioRef}
       style={{ flex: 1, backgroundColor: colors.fundo }}
-      contentContainerStyle={{ padding: 18, paddingBottom: 100, maxWidth: 960, width: "100%", alignSelf: "center" }}
+      contentContainerStyle={{ padding: 18, paddingBottom: 160, maxWidth: 960, width: "100%", alignSelf: "center" }}
       keyboardShouldPersistTaps="handled"
     >
       <PageHeader
@@ -425,6 +436,7 @@ export default function PlanejamentoCozinha() {
           placeholderTextColor={colors.textoSuave}
           value={titulo}
           onChangeText={setTitulo}
+          returnKeyType="done"
           style={campo}
           maxLength={120}
         />
@@ -435,6 +447,7 @@ export default function PlanejamentoCozinha() {
         {mostrarDetalhes && <View>
           <Text style={{ color: colors.textoMedio, marginBottom: 6 }}>Ingredientes (um por linha)</Text>
           <TextInput
+            onFocus={ajustarCampo}
             value={ingredientesTexto}
             onChangeText={setIngredientesTexto}
             placeholder={"Arroz;2;kg\nFeijão;1;kg\nCenoura"}
@@ -453,6 +466,7 @@ export default function PlanejamentoCozinha() {
           })}
           <Text style={{ color: colors.textoMedio, marginTop: 10, marginBottom: 6 }}>Observações</Text>
           <TextInput
+            onFocus={ajustarCampo}
             value={observacoes}
             onChangeText={setObservacoes}
             style={[campo, { minHeight: 64, textAlignVertical: "top" }]}

@@ -28,7 +28,7 @@ import {
 import CampoSelecao from "../../components/CampoSelecao";
 import { db } from "../../services/firebaseConfig";
 import { agruparProdutos, estoqueBaixoAgrupado } from "../../services/lotesEstoque";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import PageHeader from "../../components/PageHeader";
 import { feedback } from "../../services/feedbackUI";
 import LabelBotao from "../../components/LabelBotao";
@@ -293,6 +293,7 @@ function BotaoOpcao({
 }
 
 export default function Doacoes() {
+  useThemeRevision();
   const [alimentos, setAlimentos] = useState<Alimento[]>([]);
   const [itensManuais, setItensManuais] = useState<ItemPrioritario[]>([]);
   const [doacoes, setDoacoes] = useState<Doacao[]>([]);

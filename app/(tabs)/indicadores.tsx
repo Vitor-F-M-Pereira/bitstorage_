@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import PageHeader from "../../components/PageHeader";
 import { auth, db } from "../../services/firebaseConfig";
 import { calcularIndicadores, type MovimentoIndicador } from "../../services/indicadoresOperacionais";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 
 const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const numero = (valor: number) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(valor);
@@ -21,6 +21,7 @@ function LinhaIndicador({ titulo, quantidade, maximo, cor }: { titulo: string; q
   </View>;
 }
 export default function Indicadores() {
+  useThemeRevision();
   const agora = new Date();
   const [ano, setAno] = useState(agora.getFullYear());
   const [mes, setMes] = useState(agora.getMonth() + 1);

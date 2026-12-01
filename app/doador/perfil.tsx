@@ -19,9 +19,10 @@ import LabelBotao from "../../components/LabelBotao";
 import { useDoador } from "../../services/DoadorContext";
 import { auth, db } from "../../services/firebaseConfig";
 import { formatarTelefone, limparTelefone } from "../../services/formatadores";
-import { colors, metrics, shadows, styles } from "../../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../../styles/globalStyles";
 
 export default function PerfilDoador() {
+  useThemeRevision();
   const { perfil, atualizarPerfil } = useDoador();
   const [nome, setNome] = useState(perfil.nome);
   const [telefone, setTelefone] = useState(formatarTelefone(perfil.telefone));

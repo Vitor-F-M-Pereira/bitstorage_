@@ -14,9 +14,10 @@ import {
   PeriodoAnalise,
   useMinhasDoacoes,
 } from "../../services/doadorService";
-import { colors, metrics, styles } from "../../styles/globalStyles";
+import { colors, metrics, styles , useThemeRevision} from "../../styles/globalStyles";
 
 export default function HistoricoDoador() {
+  useThemeRevision();
   const { perfil } = useDoador();
   const { doacoes, carregando, erro } = useMinhasDoacoes(perfil.uid);
   const [periodo, setPeriodo] = useState<PeriodoAnalise>("todos");

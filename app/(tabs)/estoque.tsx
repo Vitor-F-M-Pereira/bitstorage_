@@ -28,7 +28,7 @@ import {
 
 import CampoSelecao from "../../components/CampoSelecao";
 import { auth, db } from "../../services/firebaseConfig";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import { pontuacaoBusca } from "../../services/buscaInteligente";
 import { agruparProdutos, diasAteVencer, estoqueBaixoAgrupado, loteDescartado, ProdutoAgrupado, simularConsumoFEFO } from "../../services/lotesEstoque";
 import { consumirProdutoFEFO, descartarLoteVencido } from "../../services/movimentacaoLotes";
@@ -61,6 +61,7 @@ const categoriasPorGrupo = {
 const tiposQuantidade = ["unidades", "kg", "litros"];
 
 export default function Estoque() {
+  useThemeRevision();
   const [tipoUsuario, setTipoUsuario] = useState("");
 
   const [alimentos, setAlimentos] = useState<any[]>([]);
@@ -1428,6 +1429,7 @@ export default function Estoque() {
 
       <ListaProgressiva
         itens={produtosFiltrados}
+        gradeDesktop
         passo={6}
         chaveReset={`${busca}|${filtroGrupo}|${filtroCategoria}|${filtroOrigem}|${filtroStatus}`}
         vazio="Nenhum alimento encontrado."

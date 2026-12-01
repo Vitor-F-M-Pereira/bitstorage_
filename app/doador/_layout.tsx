@@ -6,12 +6,13 @@ import { DrawerContentScrollView, DrawerItem, DrawerItemList } from "@react-navi
 import { onAuthStateChanged, reload, signOut, User } from "firebase/auth";
 import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View, useWindowDimensions } from "react-native";
 
+import SeletorTema from "../../components/SeletorTema";
 import VerificarEmail from "../../components/VerificarEmail";
 import { DoadorContext, PerfilDoador } from "../../services/DoadorContext";
 import { auth, db } from "../../services/firebaseConfig";
-import { colors } from "../../styles/globalStyles";
+import { colors , useThemeRevision} from "../../styles/globalStyles";
 
 type Estado = "carregando" | "verificar" | "ok";
 
@@ -24,6 +25,9 @@ function icone(ativo: NomeIcone, inativo: NomeIcone) {
 }
 
 export default function DoadorLayout() {
+  useThemeRevision();
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1120;
   const [estado, setEstado] = useState<Estado>("carregando");
   const [usuario, setUsuario] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<PerfilDoador | null>(null);
@@ -150,18 +154,19 @@ export default function DoadorLayout() {
       <Drawer
         drawerContent={(props) => (
           <DrawerContentScrollView {...props} contentContainerStyle={{ flexGrow: 1, backgroundColor: colors.fundo }}>
-            <View style={{ margin: 12, marginTop: 18, borderRadius: 18, padding: 18, backgroundColor: colors.principalEscuro }}>
+            <View style={{ margin: 12, marginTop: 18, borderRadius: 18, padding: 18, backgroundColor: colors.heroFundo }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <Ionicons name="person-circle-outline" size={42} color={colors.principalClaro} />
+                <Ionicons name="person-circle-outline" size={42} color={colors.heroSuave} />
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ fontSize: 18, color: colors.textoClaro, fontWeight: "900" }}>{perfil.nome}</Text>
-                  <Text numberOfLines={1} style={{ color: colors.principalClaro, fontSize: 12, marginTop: 2 }}>{perfil.email}</Text>
+                  <Text numberOfLines={1} style={{ color: colors.heroSuave, fontSize: 12, marginTop: 2 }}>{perfil.email}</Text>
                 </View>
               </View>
-              <Text style={{ marginTop: 12, color: colors.principalClaro, fontWeight: "800" }}>Área do Doador</Text>
+              <Text style={{ marginTop: 12, color: colors.heroSuave, fontWeight: "800" }}>Área do Doador</Text>
             </View>
             <DrawerItemList {...props} />
             <View style={{ marginTop: "auto", borderTopWidth: 1, borderTopColor: colors.borda, marginHorizontal: 10, paddingTop: 8, paddingBottom: 12 }}>
+              <SeletorTema />
               <DrawerItem
                 label={saindo ? "Saindo..." : "Sair da conta"}
                 icon={({ size }) => <Ionicons name="log-out-outline" size={size} color={colors.perigo} />}
@@ -172,12 +177,15 @@ export default function DoadorLayout() {
           </DrawerContentScrollView>
         )}
         screenOptions={{
-          headerShown: true,
+          headerShown: !desktop,
+          drawerType: desktop ? "permanent" : "front",
+          swipeEnabled: !desktop,
+          sceneStyle: { backgroundColor: colors.fundo },
           headerStyle: { backgroundColor: colors.card, borderBottomColor: colors.borda, borderBottomWidth: 1, elevation: 0, shadowOpacity: 0 },
           headerTintColor: colors.principalEscuro,
           headerTitleAlign: "center",
           headerTitleStyle: { color: colors.principalEscuro, fontSize: 18, fontWeight: "900" },
-          drawerStyle: { backgroundColor: colors.fundo, width: 290 },
+          drawerStyle: { backgroundColor: colors.fundo, width: desktop ? 275 : 290 },
           drawerActiveTintColor: colors.textoClaro,
           drawerActiveBackgroundColor: colors.principal,
           drawerInactiveTintColor: colors.textoMedio,

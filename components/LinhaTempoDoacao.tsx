@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Text, View } from "react-native";
 import { Doacao, StatusDoacao } from "../services/doadorService";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 const etapas: { id: StatusDoacao; texto: string }[] = [
   { id: "pendente", texto: "Solicitação enviada" },
@@ -11,6 +11,7 @@ const etapas: { id: StatusDoacao; texto: string }[] = [
   { id: "recebido", texto: "Doação recebida" },
 ];
 export default function LinhaTempoDoacao({ doacao }: { doacao: Doacao }) {
+  useThemeRevision();
   const recusada = doacao.status === "cancelado";
   const indice = etapas.findIndex((e) => e.id === doacao.status);
   return (

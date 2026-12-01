@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { colors, metrics, shadows } from "../styles/globalStyles";
+import { colors, metrics, shadows , useThemeRevision} from "../styles/globalStyles";
 import { IconBadge, TomIcone, tonsIcone } from "./PageHeader";
 
 type NomeIcone = React.ComponentProps<typeof Ionicons>["name"];
@@ -33,6 +33,7 @@ export default function SecaoRecolhivel({
   inicialAberta = false,
   children,
 }: Props) {
+  useThemeRevision();
   const [aberta, setAberta] = useState(inicialAberta);
   const cores = tonsIcone[tom];
 

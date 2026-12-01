@@ -24,9 +24,10 @@ import {
 import CampoTexto from "../components/CampoTexto";
 import LabelBotao from "../components/LabelBotao";
 import { IconBadge } from "../components/PageHeader";
+import SeletorTema from "../components/SeletorTema";
 import { auth, db } from "../services/firebaseConfig";
 import { formatarTelefone, limparTelefone } from "../services/formatadores";
-import { colors, metrics, shadows, styles } from "../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../styles/globalStyles";
 
 type Modo = "entrar" | "criar";
 
@@ -54,6 +55,7 @@ function traduzirErro(codigo?: string) {
 }
 
 export default function EntrarDoador() {
+  useThemeRevision();
   const [modo, setModo] = useState<Modo>("criar");
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
@@ -211,6 +213,7 @@ export default function EntrarDoador() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 22, width: "100%", maxWidth: 600, alignSelf: "center" }}
         keyboardShouldPersistTaps="handled"
       >
+        <SeletorTema compacto />
         <View
           style={{
             backgroundColor: colors.card,

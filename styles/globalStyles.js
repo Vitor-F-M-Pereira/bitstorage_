@@ -1,8 +1,10 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, Platform } from "react-native";
+import { useSyncExternalStore } from "react";
+import { obterTemaResolvido, observarTema, obterRevisaoTema } from "./themeRuntime";
 
 // Paleta BitStorage — cores vivas com contraste WCAG 2.1 AA verificado:
 // texto normal >= 4.5:1, componentes de interface (bordas de campos) >= 3:1.
-export const colors = {
+export const coresClaras = {
   fundo: "#F3FBF6",
   fundoAlternativo: "#E4F3EA",
   menta: "#E4F3EA",
@@ -56,6 +58,36 @@ export const colors = {
   sombra: "#0A4A33",
 };
 
+// Mesmo conjunto de nomes semânticos: cada tela usa a paleta adequada.
+export const coresEscuras = {
+  fundo: "#0D1814", fundoAlternativo: "#13251D", menta: "#182E24",
+  card: "#192921", cardSuave: "#21362B",
+  principal: "#0C7750", primaria: "#0C7750",
+  principalEscuro: "#ADECCB", principalClaro: "#234B39", principalMuitoClaro: "#1B3B2D",
+  heroFundo: "#104832", heroSuave: "#CEEDD9",
+  secundario: "#14688D", secundarioEscuro: "#A2DCFA", secundarioClaro: "#17394B",
+  destaque: "#F5A16B", destaqueClaro: "#432C22",
+  roxo: "#C4A4FA", roxoClaro: "#352649",
+  texto: "#F0F8F2", textoMedio: "#D3E6D9", textoSuave: "#ABC4B5", textoClaro: "#FFFFFF",
+  borda: "#355344", bordaForte: "#507864", bordaCampo: "#789E89", foco: "#84D9F5",
+  sucesso: "#8DE2AA", sucessoFundo: "#1D432E",
+  alerta: "#FFD28A", alertaFundo: "#42341D",
+  perigo: "#FFA5A5", perigoFundo: "#48282A",
+  informacao: "#9ADCFB", informacaoFundo: "#1A3B4B",
+  cinza: "#253A2F", cinzaEscuro: "#ADC5B5", sombra: "#000000",
+};
+
+export const colors = new Proxy(coresClaras, {
+  get(_obj, key) {
+    return (obterTemaResolvido() === "dark" ? coresEscuras : coresClaras)[key];
+  },
+});
+
+// Os hooks em cada tela fazem a atualização sem desmontar navegação ou formulários.
+export function useThemeRevision() {
+  return useSyncExternalStore(observarTema, obterRevisaoTema, () => 0);
+}
+
 export const metrics = {
   screenPadding: 20,
   radiusSm: 12,
@@ -64,7 +96,7 @@ export const metrics = {
   touch: 48,
 };
 
-export const shadows = {
+function criarSombras() { return {
   card: {
     shadowColor: colors.sombra,
     shadowOffset: { width: 0, height: 6 },
@@ -79,13 +111,18 @@ export const shadows = {
     shadowRadius: 8,
     elevation: 2,
   },
-};
+}; }
 
-export const styles = StyleSheet.create({
+export const shadows = new Proxy(/** @type {ReturnType<typeof criarSombras>} */ ({}), {
+  get(_obj, key) { return criarSombras()[key]; },
+});
+
+function criarEstilos() { return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.fundo,
     padding: metrics.screenPadding,
+    ...(Platform.OS === "web" ? { width: "100%", maxWidth: 1300, alignSelf: "center" } : {}),
   },
 
   pageHeader: {
@@ -378,4 +415,18 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
+}); }
+
+let estilosCache = null;
+let revisaoCache = -1;
+function estilosAtuais() {
+  const revisao = obterRevisaoTema();
+  if (!estilosCache || revisaoCache !== revisao) {
+    estilosCache = criarEstilos();
+    revisaoCache = revisao;
+  }
+  return estilosCache;
+}
+export const styles = new Proxy(/** @type {ReturnType<typeof criarEstilos>} */ ({}), {
+  get(_obj, key) { return estilosAtuais()[key]; },
 });

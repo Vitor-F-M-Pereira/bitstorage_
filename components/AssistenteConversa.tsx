@@ -13,10 +13,11 @@ import { agruparProdutos, LoteEstoque } from "../services/lotesEstoque";
 import { localizarProdutos, responderNaturalmenteSemIA } from "../services/assistenteConversacional";
 import { useAssistenteSessao, criarMensagem, boasVindas } from "../services/AssistenteSessao";
 import { consultarContextoOperacional } from "../services/contextoOperacional";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 /** Compartilhado entre a tela completa e o balão flutuante. Nenhuma escrita no banco. */
 export default function AssistenteConversa({ compacto = false, onFechar }: { compacto?: boolean; onFechar?: () => void }) {
+  useThemeRevision();
   const [perfil, setPerfil] = useState("");
   const [verificandoPerfil, setVerificandoPerfil] = useState(true);
   const [carregandoEstoque, setCarregandoEstoque] = useState(true);

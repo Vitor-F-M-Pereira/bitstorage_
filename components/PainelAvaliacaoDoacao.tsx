@@ -1,3 +1,5 @@
+import { obterRevisaoTema } from "../styles/themeRuntime";
+import { useFocoFormulario } from "./ScrollFormulario";
 import { doc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -10,7 +12,7 @@ import {
 } from "react-native";
 
 import { db } from "../services/firebaseConfig";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 type StatusDoacao =
   | "pendente"
@@ -71,6 +73,8 @@ export default function PainelAvaliacaoDoacao({
   aoAtualizar,
   aoReceber,
 }: Props) {
+  useThemeRevision();
+  const aoFocarCampo = useFocoFormulario();
   const [dataEntrega, setDataEntrega] = useState("");
   const [localEntrega, setLocalEntrega] = useState("");
   const [comentario, setComentario] = useState("");
@@ -282,6 +286,7 @@ export default function PainelAvaliacaoDoacao({
 
           <Text style={styles.rotulo}>Data da entrega</Text>
           <TextInput
+            onFocus={aoFocarCampo}
             style={styles.campo}
             value={dataEntrega}
             onChangeText={(valor) => setDataEntrega(formatarDataDigitada(valor))}
@@ -294,6 +299,7 @@ export default function PainelAvaliacaoDoacao({
 
           <Text style={styles.rotulo}>Local da entrega</Text>
           <TextInput
+            onFocus={aoFocarCampo}
             style={[styles.campo, styles.campoMultilinha]}
             value={localEntrega}
             onChangeText={setLocalEntrega}
@@ -305,6 +311,7 @@ export default function PainelAvaliacaoDoacao({
 
           <Text style={styles.rotulo}>Comentário (opcional)</Text>
           <TextInput
+            onFocus={aoFocarCampo}
             style={[styles.campo, styles.campoMultilinha]}
             value={comentario}
             onChangeText={setComentario}
@@ -393,6 +400,7 @@ export default function PainelAvaliacaoDoacao({
 
           <Text style={styles.rotulo}>Mensagem</Text>
           <TextInput
+            onFocus={aoFocarCampo}
             style={[styles.campo, styles.mensagemCampo]}
             multiline
             textAlignVertical="top"
@@ -402,6 +410,7 @@ export default function PainelAvaliacaoDoacao({
 
           <Text style={styles.rotulo}>E-mail do doador (se quiser usar e-mail)</Text>
           <TextInput
+            onFocus={aoFocarCampo}
             style={styles.campo}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -437,7 +446,7 @@ export default function PainelAvaliacaoDoacao({
   );
 }
 
-const styles = StyleSheet.create({
+function criarEstilosLocais() { return StyleSheet.create({
   painel: {
     borderTopWidth: 1,
     borderTopColor: colors.borda,
@@ -539,4 +548,19 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   textoRecebimento: { color: colors.principal, fontWeight: "800", textAlign: "center" },
+}); }
+
+// Os estilos são recriados ao alterar o tema, preservando as telas montadas.
+let cacheEstilosLocais: ReturnType<typeof criarEstilosLocais> | null = null;
+let revisaoEstilosLocais = -1;
+const styles = new Proxy({} as ReturnType<typeof criarEstilosLocais>, {
+  get(_obj, chave) {
+    const rev = obterRevisaoTema();
+    if (!cacheEstilosLocais || revisaoEstilosLocais !== rev) {
+      cacheEstilosLocais = criarEstilosLocais();
+      revisaoEstilosLocais = rev;
+    }
+    return (cacheEstilosLocais as any)[chave];
+  },
 });
+

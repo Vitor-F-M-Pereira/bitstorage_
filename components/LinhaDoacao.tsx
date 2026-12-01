@@ -4,13 +4,14 @@ import { Pressable, Text, View } from "react-native";
 
 import { Doacao } from "../services/doadorService";
 import { formatarDataCurta, formatarNumero } from "../services/formatadores";
-import { colors, metrics, shadows } from "../styles/globalStyles";
+import { colors, metrics, shadows , useThemeRevision} from "../styles/globalStyles";
 import CategoriaBadge, { coresCategoria, iconeCategoria } from "./CategoriaBadge";
 import StatusDoacaoBadge, { statusInfo } from "./StatusDoacaoBadge";
 import LinhaTempoDoacao from "./LinhaTempoDoacao";
 
 /** Linha do histórico: ícone da categoria, produto, selos e quantidade. */
 export default function LinhaDoacao({ doacao }: { doacao: Doacao }) {
+  useThemeRevision();
   const [expandido, setExpandido] = useState(false);
   const cores = coresCategoria(doacao.categoriaGeral);
   const quantidade = `${formatarNumero(doacao.quantidade)} ${doacao.tipoQuantidade}`;

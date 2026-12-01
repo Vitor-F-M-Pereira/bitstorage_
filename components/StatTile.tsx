@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { colors, metrics, shadows } from "../styles/globalStyles";
+import { colors, metrics, shadows , useThemeRevision} from "../styles/globalStyles";
 import { NomeIcone } from "./iconesCampo";
 import { IconBadge, TomIcone } from "./PageHeader";
 
@@ -22,6 +22,7 @@ export default function StatTile({
   tom = "principal",
   onPress,
 }: Props) {
+  useThemeRevision();
   const conteudo = (
     <>
       <IconBadge nome={icone} tom={tom} tamanho={38} />
@@ -56,6 +57,7 @@ export default function StatTile({
 
   const estilo = {
     flex: 1,
+    minWidth: 155,
     backgroundColor: colors.card,
     borderRadius: metrics.radiusMd,
     borderWidth: 1,

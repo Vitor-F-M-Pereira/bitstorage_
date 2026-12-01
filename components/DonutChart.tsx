@@ -1,7 +1,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 export type Fatia = { rotulo: string; valor: number; cor: string };
 
@@ -29,6 +29,7 @@ export default function DonutChart({
   centroRotulo,
   descricao,
 }: Props) {
+  useThemeRevision();
   const total = fatias.reduce((soma, f) => soma + f.valor, 0);
   const raio = tamanho / 2;
   const largura = (2 * Math.PI * (raio - espessura / 2)) / SEGMENTOS + 1.5;

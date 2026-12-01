@@ -1,8 +1,12 @@
+import { obterRevisaoTema } from "../../styles/themeRuntime";
+import { Ionicons } from "@expo/vector-icons";
+import { onAuthStateChanged } from "firebase/auth";
 import ScrollFormulario from "../../components/ScrollFormulario";
 import { Alert } from "../../services/alertaUniversal";
 import {
   collection,
   doc,
+  getDoc,
   onSnapshot,
   orderBy,
   query,
@@ -28,8 +32,8 @@ import PageHeader from "../../components/PageHeader";
 import FiltrosRapidos from "../../components/FiltrosRapidos";
 import { feedback } from "../../services/feedbackUI";
 import PainelAvaliacaoDoacao from "../../components/PainelAvaliacaoDoacao";
-import { db } from "../../services/firebaseConfig";
-import { colors, shadows } from "../../styles/globalStyles";
+import { auth, db } from "../../services/firebaseConfig";
+import { colors, shadows , useThemeRevision} from "../../styles/globalStyles";
 
 type StatusDoacao =
   | "pendente"
@@ -308,6 +312,9 @@ function getStatusStyle(status: StatusDoacao) {
 }
 
 export default function SolicitacoesDoacaoScreen() {
+  useThemeRevision();
+  const [perfilAtual, setPerfilAtual] = useState("");
+  const [verificandoPerfil, setVerificandoPerfil] = useState(true);
   const [solicitacoes, setSolicitacoes] = useState<IntencaoDoacao[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [processandoId, setProcessandoId] = useState<string | null>(null);
@@ -327,6 +334,30 @@ export default function SolicitacoesDoacaoScreen() {
     useState("Grãos e cereais");
 
   useEffect(() => {
+    let ativo = true;
+    const parar = onAuthStateChanged(auth, async (usuario) => {
+      if (!usuario) {
+        if (ativo) { setPerfilAtual(""); setVerificandoPerfil(false); }
+        return;
+      }
+      try {
+        const perfil = await getDoc(doc(db, "usuarios", usuario.uid));
+        if (ativo) setPerfilAtual(perfil.exists() && perfil.data().ativo !== false
+          ? String(perfil.data().tipoUsuario || "").toLowerCase() : "");
+      } catch {
+        if (ativo) setPerfilAtual("");
+      } finally {
+        if (ativo) setVerificandoPerfil(false);
+      }
+    });
+    return () => { ativo = false; parar(); };
+  }, []);
+
+  useEffect(() => {
+    if (perfilAtual !== "administrador") {
+      setSolicitacoes([]);
+      return;
+    }
     const referencia = query(
       collection(db, "intencoes_doacao"),
       orderBy("criadoEm", "desc"),
@@ -409,7 +440,7 @@ export default function SolicitacoesDoacaoScreen() {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [perfilAtual]);
 
   const solicitacoesFiltradas = useMemo(() => {
     const termo = normalizarTexto(busca);
@@ -688,57 +719,33 @@ export default function SolicitacoesDoacaoScreen() {
 
   const renderSolicitacao = ({ item }: { item: IntencaoDoacao }) => {
     const statusStyle = getStatusStyle(item.status);
-
     return (
       <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.9}
+        style={styles.card} activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`Avaliar ${obterProduto(item)}, ${formatarQuantidade(item)}. ${statusConfig[item.status].label}`}
         onPress={() => abrirDetalhes(item)}
       >
-        <View style={styles.cardTopo}>
-          <View style={styles.cardTituloArea}>
-            <Text style={styles.itemNome}>{obterProduto(item)}</Text>
-            <Text style={styles.doadorNome}>{item.nomeDoador}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ width: 46, height: 46, backgroundColor: colors.principalMuitoClaro,
+            borderRadius: 14, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="gift-outline" size={24} color={colors.principalEscuro} />
           </View>
-
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor: statusStyle.fundo,
-                borderColor: statusStyle.borda,
-              },
-            ]}
-          >
-            <Text style={[styles.statusTexto, { color: statusStyle.texto }]}>
-              {statusConfig[item.status].label}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={2} style={styles.itemNome}>{obterProduto(item)}</Text>
+            <Text numberOfLines={1} style={styles.doadorNome}>Doador: {item.nomeDoador || "Não informado"}</Text>
+            <Text style={{ color: colors.textoSuave, fontSize: 12, marginTop: 4 }}>
+              {formatarDataFirestore(item.criadoEm)} · {formatarQuantidade(item)}
             </Text>
           </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textoMedio} />
         </View>
-
-        <View style={styles.infoLinha}>
-          <Text style={styles.infoLabel}>Quantidade</Text>
-          <Text style={styles.infoValor}>{formatarQuantidade(item)}</Text>
-        </View>
-
-        <View style={styles.infoLinha}>
-          <Text style={styles.infoLabel}>Contato</Text>
-          <Text style={styles.infoValor}>
-            {formatarTelefone(item.contatoOriginal || item.contato)}
-          </Text>
-        </View>
-
-        <View style={styles.infoLinha}>
-          <Text style={styles.infoLabel}>Enviado em</Text>
-          <Text style={styles.infoValor}>
-            {formatarDataFirestore(item.criadoEm)}
-          </Text>
-        </View>
-
-        <View style={styles.acoesRapidas}>
-          <Text style={{ color: colors.principal, fontWeight: "800" }}>
-            Ver detalhes e avaliar →
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+          borderTopWidth: 1, borderTopColor: colors.borda, marginTop: 12, paddingTop: 10, gap: 10 }}>
+          <View style={[styles.statusBadge, { backgroundColor: statusStyle.fundo, borderColor: statusStyle.borda }]}>
+            <Text style={[styles.statusTexto, { color: statusStyle.texto }]}>{statusConfig[item.status].label}</Text>
+          </View>
+          <Text style={{ fontSize: 12, fontWeight: "800", color: colors.principalEscuro }}>Ver detalhes e avaliar</Text>
         </View>
       </TouchableOpacity>
     );
@@ -765,55 +772,61 @@ export default function SolicitacoesDoacaoScreen() {
     );
   };
 
+  if (verificandoPerfil) return <View style={{ flex: 1, justifyContent: "center" }}>
+    <ActivityIndicator color={colors.principal} size="large" />
+  </View>;
+  if (perfilAtual !== "administrador") return <View style={{ flex: 1, padding: 20, backgroundColor: colors.fundo }}>
+    <PageHeader titulo="Acesso restrito" subtitulo="Apenas administradores podem avaliar doações." icone="lock-closed" tom="perigo" />
+  </View>;
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.fundo }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.container}>
-      <PageHeader
-        titulo="Avaliar doações"
-        subtitulo="Analise as solicitações e registre o recebimento após a entrega."
-        icone="mail-unread"
-        tom="destaque"
-      />
-
-      <View style={styles.resumoContainer}>
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoNumero}>{resumo.pendentes}</Text>
-          <Text style={styles.resumoLabel}>Pendentes</Text>
-        </View>
-
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoNumero}>{resumo.confirmadas}</Text>
-          <Text style={styles.resumoLabel}>Confirmadas</Text>
-        </View>
-
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoNumero}>{resumo.recebidas}</Text>
-          <Text style={styles.resumoLabel}>Recebidas</Text>
-        </View>
-      </View>
-
-      <TextInput
-        style={styles.campoBusca}
-        value={busca}
-        onChangeText={setBusca}
-        placeholder="Buscar por doador, item ou contato..."
-        placeholderTextColor={colors.textoSuave}
-      />
-
-      <FiltrosRapidos
-        label="Filtrar por status"
-        value={filtroAtual}
-        onChange={setFiltroAtual}
-        options={filtros.map(({ id, label }) => ({ value: id, label }))}
-      />
-
       <FlatList
+        style={{ flex: 1, width: "100%" }}
         data={solicitacoesFiltradas}
         keyExtractor={(item) => item.id}
         renderItem={renderSolicitacao}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        ListHeaderComponent={
+          <>
+            <PageHeader
+              titulo="Avaliar doações"
+              subtitulo="Analise as solicitações e registre o recebimento após a entrega."
+              icone="mail-unread" tom="destaque"
+            />
+            <View style={styles.resumoContainer}>
+              {[
+                { rotulo: "Pendentes", valor: resumo.pendentes },
+                { rotulo: "Confirmadas", valor: resumo.confirmadas },
+                { rotulo: "Recebidas", valor: resumo.recebidas },
+              ].map((item) => (
+                <View key={item.rotulo} style={styles.resumoCard}>
+                  <Text style={styles.resumoNumero}>{item.valor}</Text>
+                  <Text style={styles.resumoLabel}>{item.rotulo}</Text>
+                </View>
+              ))}
+            </View>
+            <TextInput
+              style={styles.campoBusca}
+              value={busca}
+              onChangeText={setBusca}
+              placeholder="Buscar por doador ou produto..."
+              placeholderTextColor={colors.textoSuave}
+              returnKeyType="search"
+            />
+            <FiltrosRapidos
+              label="Filtrar por status"
+              value={filtroAtual}
+              onChange={setFiltroAtual}
+              options={filtros.map(({ id, label }) => ({ value: id, label }))}
+            />
+          </>
+        }
         contentContainerStyle={styles.lista}
         ListEmptyComponent={renderVazio}
         showsVerticalScrollIndicator={false}
@@ -825,7 +838,7 @@ export default function SolicitacoesDoacaoScreen() {
         animationType="fade"
         onRequestClose={fecharDetalhes}
       >
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             {solicitacaoSelecionada && (
@@ -844,6 +857,7 @@ export default function SolicitacoesDoacaoScreen() {
                 </View>
 
                 <ScrollFormulario
+                  contentContainerStyle={{ paddingBottom: 64 }}
                   showsVerticalScrollIndicator={false}
                   keyboardShouldPersistTaps="handled"
                 >
@@ -923,7 +937,7 @@ export default function SolicitacoesDoacaoScreen() {
         animationType="fade"
         onRequestClose={fecharModalRecebimento}
       >
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             {solicitacaoRecebimento && (
@@ -944,7 +958,7 @@ export default function SolicitacoesDoacaoScreen() {
                   da doação de {obterProduto(solicitacaoRecebimento)}.
                 </Text>
 
-                <ScrollFormulario showsVerticalScrollIndicator={false}>
+                <ScrollFormulario contentContainerStyle={{ paddingBottom: 64 }} showsVerticalScrollIndicator={false}>
                   <Text style={styles.secaoTitulo}>Tipo da doação</Text>
 
                   <View style={styles.opcoesContainer}>
@@ -1055,12 +1069,13 @@ export default function SolicitacoesDoacaoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function criarEstilosLocais() { return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.fundo,
     paddingHorizontal: 18,
-    paddingTop: 18,
+    paddingTop: 8,
+    ...(Platform.OS === "web" ? { width: "100%" as const, maxWidth: 1300, alignSelf: "center" as const } : {}),
   },
   header: {
     marginBottom: 14,
@@ -1153,7 +1168,8 @@ const styles = StyleSheet.create({
     color: colors.card,
   },
   lista: {
-    paddingBottom: 30,
+    paddingHorizontal: 2,
+    paddingBottom: 96,
   },
   card: {
     backgroundColor: colors.card,
@@ -1281,11 +1297,12 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "center",
-    padding: 18,
+    justifyContent: Platform.OS === "web" ? "center" : "flex-end",
+    paddingHorizontal: 12,
+    paddingVertical: 16,
   },
   modalCard: {
-    maxHeight: "88%",
+    maxHeight: "96%",
     maxWidth: 680,
     width: "100%",
     alignSelf: "center",
@@ -1444,4 +1461,19 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 14,
   },
+}); }
+
+// Os estilos são recriados ao alterar o tema, preservando as telas montadas.
+let cacheEstilosLocais: ReturnType<typeof criarEstilosLocais> | null = null;
+let revisaoEstilosLocais = -1;
+const styles = new Proxy({} as ReturnType<typeof criarEstilosLocais>, {
+  get(_obj, chave) {
+    const rev = obterRevisaoTema();
+    if (!cacheEstilosLocais || revisaoEstilosLocais !== rev) {
+      cacheEstilosLocais = criarEstilosLocais();
+      revisaoEstilosLocais = rev;
+    }
+    return (cacheEstilosLocais as any)[chave];
+  },
 });
+

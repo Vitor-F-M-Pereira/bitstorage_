@@ -7,16 +7,16 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensio
 import PageHeader from "../../components/PageHeader";
 import { auth, db } from "../../services/firebaseConfig";
 import { agruparProdutos, diasAteVencer, loteDescartado, type LoteEstoque } from "../../services/lotesEstoque";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 
-const tarefas: { titulo: string; descricao: string; icone: React.ComponentProps<typeof Ionicons>["name"]; rota: "/estoque" | "/avisos" | "/planejamento" | "/assistente" }[] = [
+const tarefas: { titulo: string; descricao: string; icone: React.ComponentProps<typeof Ionicons>["name"]; rota: "/estoque" | "/avisos" | "/planejamento" }[] = [
   { titulo: "Consultar estoque", descricao: "Ver quantidades e lotes", icone: "cube-outline", rota: "/estoque" },
   { titulo: "Registrar consumo", descricao: "Abrir o estoque e escolher o produto", icone: "remove-circle-outline", rota: "/estoque" },
   { titulo: "Conferir vencimentos", descricao: "Confira o que merece atenção", icone: "calendar-outline", rota: "/avisos" },
   { titulo: "Planejar refeições", descricao: "Escolher o dia no calendário", icone: "restaurant-outline", rota: "/planejamento" },
-  { titulo: "Perguntar ao assistente", descricao: "Consultar dados e receber orientação", icone: "chatbubbles-outline", rota: "/assistente" },
 ];
-export default function ModoCozinha() {
+export default function ModoCozinha({ comoInicio = false }: { comoInicio?: boolean }) {
+  useThemeRevision();
   const { width } = useWindowDimensions();
   const compacto = width < 680;
   const [perfil, setPerfil] = useState("");
@@ -52,9 +52,9 @@ export default function ModoCozinha() {
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: 130, paddingTop: 6 }}>
-      <PageHeader titulo="Modo cozinha" subtitulo="As tarefas do dia, de forma simples e rápida." icone="restaurant" tom="principal" />
+      <PageHeader titulo={comoInicio ? "Início da cozinha" : "Modo cozinha"} subtitulo="As tarefas do dia, de forma simples e rápida." icone="restaurant" tom="principal" />
 
-      <View style={{ backgroundColor: colors.principalEscuro, padding: 22, borderRadius: 22, marginBottom: 18 }}>
+      <View style={{ backgroundColor: colors.heroFundo, padding: 22, borderRadius: 22, marginBottom: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View style={{ backgroundColor: "rgba(255,255,255,0.15)", padding: 12, borderRadius: 16 }}>
             <Ionicons name="restaurant-outline" size={28} color={colors.textoClaro} />
@@ -111,10 +111,10 @@ export default function ModoCozinha() {
           </Pressable>
         ))}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)")}
+      {!comoInicio && <Pressable accessibilityRole="button" onPress={() => router.replace("/(tabs)")}
         style={{ minHeight: 56, alignItems: "center", justifyContent: "center", marginTop: 14 }}>
-        <Text style={{ color: colors.principal, fontWeight: "800" }}>Voltar à visão completa</Text>
-      </Pressable>
+        <Text style={{ color: colors.principal, fontWeight: "800" }}>Ir para o início</Text>
+      </Pressable>}
     </ScrollView>
   );
 }

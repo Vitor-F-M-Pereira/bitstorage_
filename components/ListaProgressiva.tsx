@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 
-import { colors, metrics } from "../styles/globalStyles";
+import { colors, metrics , useThemeRevision} from "../styles/globalStyles";
 
 type Props<T> = {
   itens: T[];
@@ -13,6 +13,8 @@ type Props<T> = {
   vazio?: string;
   /** Quando esse valor muda (ex.: filtro ou busca), a lista volta ao início. */
   chaveReset?: string | number;
+  /** Dois cartões por linha em monitores grandes. */
+  gradeDesktop?: boolean;
 };
 
 function Botao({
@@ -75,7 +77,11 @@ export default function ListaProgressiva<T>({
   passo = 5,
   vazio = "Nenhum item encontrado.",
   chaveReset,
+  gradeDesktop = false,
 }: Props<T>) {
+  useThemeRevision();
+  const { width } = useWindowDimensions();
+  const duasColunas = gradeDesktop && Platform.OS === "web" && width >= 1480;
   const [visiveis, setVisiveis] = useState(passo);
 
   useEffect(() => {
@@ -103,7 +109,13 @@ export default function ListaProgressiva<T>({
 
   return (
     <View>
-      {itens.slice(0, mostrados).map((item, i) => renderItem(item, i))}
+      <View style={duasColunas ? { flexDirection: "row", flexWrap: "wrap", columnGap: 16 } : undefined}>
+        {itens.slice(0, mostrados).map((item, i) =>
+          <View key={i} style={duasColunas ? { width: "48%", flexGrow: 1, minWidth: 320 } : undefined}>
+            {renderItem(item, i)}
+          </View>
+        )}
+      </View>
 
       <Text
         accessibilityLiveRegion="polite"

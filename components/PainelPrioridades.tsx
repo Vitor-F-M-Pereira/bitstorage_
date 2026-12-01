@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { db } from "../services/firebaseConfig";
 import { agruparProdutos, estoqueBaixoAgrupado } from "../services/lotesEstoque";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 type Produto = { nome?: string; tipoQuantidade?: string; categoria?: string; quantidade?: number; validade?: string };
 function diasParaVencer(data?: string): number | null {
@@ -25,6 +25,7 @@ function Atalho({ titulo, descricao, icone, aoAbrir }: {titulo: string; descrica
   </Pressable>;
 }
 export default function PainelPrioridades({ alimentos, administrador }: { alimentos: Produto[]; administrador: boolean }) {
+  useThemeRevision();
   const [pendentes, setPendentes] = useState<number | null>(null);
   useEffect(() => {
     if (!administrador) { setPendentes(null); return; }
@@ -42,12 +43,10 @@ export default function PainelPrioridades({ alimentos, administrador }: { alimen
     <View style={{ marginTop: 16, marginBottom: 16 }}>
       <Text style={{ fontWeight: "900", fontSize: 20, color: colors.principalEscuro, marginBottom: 6 }}>O que preciso fazer hoje?</Text>
       <Text style={{ color: colors.textoSuave, marginBottom: 14 }}>Ações importantes e atalhos para a rotina da {administrador ? "administração" : "cozinha"}.</Text>
-      <Atalho titulo={`${dados.vencendo} lote(s) próximos do vencimento`} descricao="Conferir alimentos que vencem nos próximos 7 dias" icone="time-outline" aoAbrir={() => router.push("/avisos")}/>
+      {(dados.vencendo > 0 || !administrador) && <Atalho titulo={`${dados.vencendo} lote(s) próximos do vencimento`} descricao="Conferir alimentos que vencem nos próximos 7 dias" icone="time-outline" aoAbrir={() => router.push("/avisos")}/>}
       {dados.vencidos > 0 && <Atalho titulo={`${dados.vencidos} lote(s) com validade vencida`} descricao="Separar e avaliar esses produtos; não utilizar" icone="warning-outline" aoAbrir={() => router.push("/avisos")}/>}
-      <Atalho titulo={`${dados.baixos.length} produto(s) com estoque baixo`} descricao={dados.baixos.slice(0,3).map((x)=>x.nome).join(", ") || "Nenhuma baixa detectada"} icone="cube-outline" aoAbrir={() => router.push("/estoque")}/>
+      {(dados.baixos.length > 0 || !administrador) && <Atalho titulo={`${dados.baixos.length} produto(s) com estoque baixo`} descricao={dados.baixos.slice(0,3).map((x)=>x.nome).join(", ") || "Nenhuma baixa detectada"} icone="cube-outline" aoAbrir={() => router.push("/estoque")}/>}
       {administrador && <Atalho titulo={pendentes === null ? "Avaliar doações" : `${pendentes} doação(ões) para avaliar`} descricao="Aprovar, recusar ou entrar em contato" icone="checkmark-circle-outline" aoAbrir={() => router.push("/solicitacoes_doacao")}/>}
-      <Atalho titulo="Planejar a semana" descricao="Organizar refeições e verificar ingredientes" icone="calendar-outline" aoAbrir={() => router.push("/planejamento")}/>
-      <Atalho titulo={administrador ? "Consultar correções e registros" : "Registrar consumo"} descricao={administrador ? "Histórico e correção de quantidade" : "Registrar saída de um alimento do estoque"} icone="reader-outline" aoAbrir={() => router.push(administrador ? "/historico" : "/estoque")}/>
     </View>
   );
 }

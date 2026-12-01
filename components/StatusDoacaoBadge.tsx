@@ -3,14 +3,14 @@ import React from "react";
 import { Text, View } from "react-native";
 
 import { StatusDoacao } from "../services/doadorService";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 import { NomeIcone } from "./iconesCampo";
 
 // Pares fundo/texto com contraste >= 4,5:1. Ícone + texto: a cor não é a única pista.
-export const statusInfo: Record<
+function criarStatusInfo(): Record<
   StatusDoacao,
   { label: string; descricao: string; fundo: string; texto: string; icone: NomeIcone }
-> = {
+> { return {
   pendente: {
     label: "Pendente",
     descricao: "Aguardando análise da equipe.",
@@ -46,9 +46,14 @@ export const statusInfo: Record<
     texto: colors.perigo,
     icone: "close-circle",
   },
-};
+}; }
+
+export const statusInfo = new Proxy({} as ReturnType<typeof criarStatusInfo>, {
+  get(_obj, chave: StatusDoacao) { return criarStatusInfo()[chave]; },
+});
 
 export default function StatusDoacaoBadge({ status }: { status: StatusDoacao }) {
+  useThemeRevision();
   const info = statusInfo[status] || statusInfo.pendente;
 
   return (

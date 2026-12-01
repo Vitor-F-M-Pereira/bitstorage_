@@ -57,9 +57,12 @@ teste('Observador desligado não recebe novas mensagens',()=>assert.equal(recibi
 const arquivos=['app/(tabs)/modo-cozinha.tsx','app/(tabs)/indicadores.tsx','app/(tabs)/avisos.tsx'];
 teste('Três telas novas foram criadas',()=>assert.ok(arquivos.every((n)=>fs.existsSync(path.join(raiz,n)))));
 const rotas=fs.readFileSync(path.join(raiz,'app/(tabs)/_layout.tsx'),'utf8');
-teste('Permissões do menu: modo cozinha só para cozinheiro e indicadores para admin',()=>{
-  assert.match(rotas,/name="modo-cozinha"[\s\S]{0,200}ehCozinheiro/);
-  assert.match(rotas,/name="indicadores"[\s\S]{0,200}ehAdministrador/);
+teste('Menu da equipe: início do cozinheiro e seção privativa do administrador',()=>{
+  assert.match(rotas,/ADMINISTRADOR E COZINHEIRO/);
+  assert.match(rotas,/EXCLUSIVO DO ADMINISTRADOR/);
+  assert.match(rotas,/ehAdministrador && secao/);
+  assert.match(rotas,/name="modo-cozinha"[\s\S]{0,220}ocultarDoMenu/);
+  assert.match(fs.readFileSync(path.join(raiz,'app/(tabs)/index.tsx'),'utf8'),/ModoCozinha comoInicio/);
 });
 teste('Root mantém diálogo e feedback sem misturar com IA',()=>{let s=fs.readFileSync(path.join(raiz,'app/_layout.tsx'),'utf8');assert.match(s,/<AlertaGlobal\s*\/>/);assert.match(s,/<FeedbackGlobal\s*\/>/);});
 console.log(`\n${aprovados} testes novos aprovados.`);

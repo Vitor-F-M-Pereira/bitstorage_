@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 import AssistenteConversa from "./AssistenteConversa";
 
 /** Preso ao layout interno: acessível em todas as telas do administrador/cozinheiro. */
 export default function AssistenteFlutuante() {
+  useThemeRevision();
   const [aberto, setAberto] = useState(false);
   const { width, height } = useWindowDimensions();
   return (
@@ -14,7 +15,7 @@ export default function AssistenteFlutuante() {
         <Pressable
           accessibilityRole="button" accessibilityLabel="Abrir assistente da cozinha"
           onPress={() => setAberto(true)}
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minWidth: 58, height: 58, paddingHorizontal: 16, borderRadius: 30, backgroundColor: colors.principalEscuro, borderColor: colors.principalClaro, borderWidth: 1, elevation: 8, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } }}
+          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minWidth: 58, height: 58, paddingHorizontal: 16, borderRadius: 30, backgroundColor: colors.heroFundo, borderColor: colors.principalClaro, borderWidth: 1, elevation: 8, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } }}
         >
           <Ionicons name="chatbubbles" color={colors.textoClaro} size={25} />
           {width >= 700 && <Text style={{ color: colors.textoClaro, fontWeight: "800", fontSize: 14 }}>Precisa de ajuda?</Text>}

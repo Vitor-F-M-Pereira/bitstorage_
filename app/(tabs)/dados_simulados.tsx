@@ -21,11 +21,12 @@ import {
 } from "react-native";
 
 import { auth, db } from "../../services/firebaseConfig";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import PageHeader from "../../components/PageHeader";
 import LabelBotao from "../../components/LabelBotao";
 
 export default function DadosSimulados() {
+  useThemeRevision();
   const [tipoUsuario, setTipoUsuario] = useState("");
   const [carregandoPerfil, setCarregandoPerfil] = useState(true);
   const [carregando, setCarregando] = useState(false);

@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 
-import { colors, styles } from "../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../styles/globalStyles";
 import { iconePorTexto, NomeIcone } from "./iconesCampo";
 
 type Props = TextInputProps & { icone?: NomeIcone };
@@ -24,6 +24,7 @@ export default function CampoTexto({
   onBlur,
   ...resto
 }: Props) {
+  useThemeRevision();
   const [focado, setFocado] = useState(false);
   const plano = (StyleSheet.flatten(style) || {}) as Record<string, any>;
   const multilinha = !!resto.multiline;

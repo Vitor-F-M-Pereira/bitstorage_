@@ -25,7 +25,7 @@ import {
 import CampoSelecao from "../../components/CampoSelecao";
 import { auth, db } from "../../services/firebaseConfig";
 import { corrigirSaida } from "../../services/movimentacaoLotes";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import PageHeader from "../../components/PageHeader";
 import LabelBotao from "../../components/LabelBotao";
 import FiltrosRapidos from "../../components/FiltrosRapidos";
@@ -88,6 +88,7 @@ const meses = [
 ];
 
 export default function Historico() {
+  useThemeRevision();
   const dataAtual = new Date();
 
   const [tipoUsuario, setTipoUsuario] = useState("");
@@ -618,18 +619,61 @@ export default function Historico() {
         </html>
       `;
 
+      // Web: download direto do PDF, sem abrir o diálogo de impressão ou WhatsApp.
+      // Android: salva na pasta escolhida pela pessoa. iOS: oferece Salvar em Arquivos.
+      const nomeArquivo = `BitStorage_Historico_${anoSelecionado}_${mesSelecionado}.pdf`;
+      if (Platform.OS === "web") {
+        const { baixarPdfHistoricoWeb } = await import("../../services/baixarPdfWeb");
+        baixarPdfHistoricoWeb({
+          periodo: `${nomeMes} de ${anoSelecionado}`,
+          dataGeracao: new Date().toLocaleDateString("pt-BR"),
+          nomeArquivo,
+          linhas: registrosDoMes.map((item) => ({
+            data: formatarData(item.data),
+            tipo: item.tipoRegistro,
+            produto: item.produto,
+            categoria: item.categoriaGeral || item.categoria || "Não informada",
+            quantidade: `${item.quantidade} ${item.tipoQuantidade || "unidades"}`,
+            detalhes: item.tipoRegistro === "Compra"
+              ? `Valor: ${formatarMoeda(item.valorCompra)}`
+              : `Doador: ${item.nomeDoador || "Não informado"}`,
+          })),
+        });
+        return;
+      }
+
       const arquivo = await Print.printToFileAsync({ html });
 
-      const podeCompartilhar = await Sharing.isAvailableAsync();
+      if (Platform.OS === "android") {
+        const FileSystem = await import("expo-file-system/legacy");
+        const permissao = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permissao.granted) {
+          Alert.alert("Download cancelado", "Nenhuma pasta foi selecionada. O relatório não foi salvo.");
+          return;
+        }
+        const conteudo = await FileSystem.readAsStringAsync(arquivo.uri, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        const destino = await FileSystem.StorageAccessFramework.createFileAsync(
+          permissao.directoryUri, nomeArquivo, "application/pdf",
+        );
+        await FileSystem.StorageAccessFramework.writeAsStringAsync(destino, conteudo, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        Alert.alert("PDF salvo", `O relatório ${nomeArquivo} foi salvo na pasta escolhida.`);
+        return;
+      }
 
-      if (podeCompartilhar) {
-        await Sharing.shareAsync(arquivo.uri, {
-          mimeType: "application/pdf",
-          dialogTitle: "Compartilhar relatório do histórico",
+      // No iOS, "Salvar em Arquivos" aparece na folha de compartilhamento.
+      const expoSharingPdfModule = await import("expo-sharing");
+      if (await expoSharingPdfModule.isAvailableAsync()) {
+  await expoSharingPdfModule.shareAsync(arquivo.uri, {
+    mimeType: "application/pdf",
           UTI: "com.adobe.pdf",
+          dialogTitle: "Salvar relatório em Arquivos",
         });
       } else {
-        Alert.alert("PDF gerado", `Arquivo salvo em: ${arquivo.uri}`);
+        Alert.alert("PDF gerado", "Não foi possível abrir a opção de salvar. Tente novamente.");
       }
     } catch (error) {
       console.log(error);
@@ -984,8 +1028,8 @@ export default function Historico() {
         <Pressable
           accessible
           accessibilityRole="button"
-          accessibilityLabel="Gerar PDF do histórico"
-          accessibilityHint="Gera e compartilha um relatório em PDF com as movimentações do período selecionado."
+          accessibilityLabel="Salvar relatório PDF"
+          accessibilityHint="Salva o relatório na pasta escolhida ou permite salvar como PDF no navegador."
           onPress={gerarPdfHistorico}
           style={({ pressed }) => [
             styles.botaoSalvar,
@@ -996,7 +1040,7 @@ export default function Historico() {
             },
           ]}
         >
-          <LabelBotao icone="document-text" estilo={styles.textoBotao}>Gerar PDF do relatório</LabelBotao>
+          <LabelBotao icone="document-text" estilo={styles.textoBotao}>Baixar relatório em PDF</LabelBotao>
         </Pressable>
 
         <Bloco

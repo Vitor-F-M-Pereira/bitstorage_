@@ -17,12 +17,14 @@ import {
   View,
 } from "react-native";
 
+import SeletorTema from "../components/SeletorTema";
 import { auth, db } from "../services/firebaseConfig";
 import { IconBadge } from "../components/PageHeader";
-import { colors, shadows, styles } from "../styles/globalStyles";
+import { colors, shadows, styles , useThemeRevision} from "../styles/globalStyles";
 import CampoTexto from "../components/CampoTexto";
 
 export default function Login() {
+  useThemeRevision();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -158,6 +160,7 @@ export default function Login() {
         }}
         keyboardShouldPersistTaps="handled"
       >
+        <SeletorTema compacto />
         <View
           accessible
           accessibilityRole="summary"

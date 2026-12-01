@@ -9,7 +9,7 @@ import FiltrosRapidos from "../../components/FiltrosRapidos";
 import { auth, db } from "../../services/firebaseConfig";
 import { calcularAvisosOperacionais, type AvisoOperacional } from "../../services/avisosOperacionais";
 import type { LoteEstoque } from "../../services/lotesEstoque";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 
 const opções = [
   { label: "Todos", value: "todos" }, { label: "Vencidos", value: "vencido" },
@@ -18,6 +18,7 @@ const opções = [
   { label: "Doações", value: "pendente" },
 ];
 export default function Avisos() {
+  useThemeRevision();
   const [perfil, setPerfil] = useState("");
   const [carregandoPerfil, setCarregandoPerfil] = useState(true);
   const [carregando, setCarregando] = useState(true);

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 
-import { colors, metrics, shadows, styles } from "../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../styles/globalStyles";
 import { iconePorTexto } from "./iconesCampo";
 
 type OpcaoSelecao = {
@@ -29,6 +29,7 @@ export default function CampoSelecao({
   disabled = false,
   accessibilityHint = "Toque duas vezes para abrir a lista de opções.",
 }: CampoSelecaoProps) {
+  useThemeRevision();
   const [visivel, setVisivel] = useState(false);
 
   const opcaoAtual = useMemo(

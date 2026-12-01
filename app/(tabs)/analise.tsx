@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 import { auth, db } from "../../services/firebaseConfig";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import PageHeader from "../../components/PageHeader";
 
 type Doacao = {
@@ -131,6 +131,7 @@ const definirCategoriaGeral = (categoriaInformada?: string) => {
 };
 
 export default function AnaliseIA() {
+  useThemeRevision();
   const [tipoUsuario, setTipoUsuario] = useState("");
   const [carregandoPerfil, setCarregandoPerfil] = useState(true);
   const [doacoes, setDoacoes] = useState<Doacao[]>([]);

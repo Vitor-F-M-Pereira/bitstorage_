@@ -4,12 +4,17 @@ import "react-native-reanimated";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
 import { browserSessionPersistence, inMemoryPersistence, onAuthStateChanged, setPersistence } from "firebase/auth";
 import { auth } from "../services/firebaseConfig";
+import { StatusBar } from "expo-status-bar";
+import { iniciarPreferenciaTema, obterTemaResolvido } from "../styles/themeRuntime";
+import { colors, useThemeRevision } from "../styles/globalStyles";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { apagarConversaWeb } from "../services/AssistenteSessao";
 import AlertaGlobal from "../components/AlertaGlobal";
 import FeedbackGlobal from "../components/FeedbackGlobal";
 
 export default function RootLayout() {
+  useThemeRevision();
+  useEffect(() => { void iniciarPreferenciaTema(); }, []);
   const [sessaoPronta, setSessaoPronta] = useState(Platform.OS !== "web");
   const [erroSessao, setErroSessao] = useState(false);
   useEffect(() => {
@@ -32,8 +37,9 @@ export default function RootLayout() {
   if (erroSessao) return <View style={{ flex: 1, justifyContent: "center", padding: 24 }}><Text>Não foi possível iniciar uma sessão segura. Feche e abra o aplicativo novamente.</Text></View>;
   return (
     <SafeAreaProvider>
-    <SafeAreaView style={{ flex: 1 }} edges={["bottom", "left", "right"]}>
-    <Stack screenOptions={{ headerShown: false }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.fundo }} edges={["bottom", "left", "right"]}>
+    <StatusBar style={obterTemaResolvido() === "dark" ? "light" : "dark"} />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.fundo } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="login" />
       <Stack.Screen name="(tabs)" />

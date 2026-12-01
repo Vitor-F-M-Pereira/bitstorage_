@@ -1,10 +1,12 @@
+import { obterRevisaoTema } from "../styles/themeRuntime";
 import React, { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { concluirAlerta, observarAlertas, type PedidoAlerta } from "../services/alertaUniversal";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 /** Janela universal: modal visual sem segunda janela nativa (compatível com Expo web e Android). */
 export default function AlertaGlobal() {
+  useThemeRevision();
   const [pedido, setPedido] = useState<PedidoAlerta | null>(null);
   const { width } = useWindowDimensions();
 
@@ -59,7 +61,7 @@ export default function AlertaGlobal() {
   );
 }
 
-const estilos = StyleSheet.create({
+function criarEstilosLocais() { return StyleSheet.create({
   camada: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 10000,
@@ -87,4 +89,19 @@ const estilos = StyleSheet.create({
   acoes: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 10, marginTop: 20 },
   botao: { minHeight: 48, minWidth: 100, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, alignItems: "center", justifyContent: "center", flexGrow: 1 },
   textoBotao: { fontSize: 15, fontWeight: "800", textAlign: "center" },
+}); }
+
+// Os estilos são recriados ao alterar o tema, preservando as telas montadas.
+let cacheEstilosLocais: ReturnType<typeof criarEstilosLocais> | null = null;
+let revisaoEstilosLocais = -1;
+const estilos = new Proxy({} as ReturnType<typeof criarEstilosLocais>, {
+  get(_obj, chave) {
+    const rev = obterRevisaoTema();
+    if (!cacheEstilosLocais || revisaoEstilosLocais !== rev) {
+      cacheEstilosLocais = criarEstilosLocais();
+      revisaoEstilosLocais = rev;
+    }
+    return (cacheEstilosLocais as any)[chave];
+  },
 });
+

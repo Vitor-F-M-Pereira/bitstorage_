@@ -28,7 +28,7 @@ import { feedback } from "../../services/feedbackUI";
 import PageHeader from "../../components/PageHeader";
 import FiltrosRapidos from "../../components/FiltrosRapidos";
 import { auth, db, secondaryAuth } from "../../services/firebaseConfig";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 
 type Usuario = {
   id: string;
@@ -239,6 +239,7 @@ function Bloco({
 }
 
 export default function Usuarios() {
+  useThemeRevision();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [tipoUsuarioLogado, setTipoUsuarioLogado] = useState("");
   const [carregandoPerfil, setCarregandoPerfil] = useState(true);

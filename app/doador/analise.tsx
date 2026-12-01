@@ -15,9 +15,10 @@ import {
   useMinhasDoacoes,
 } from "../../services/doadorService";
 import { formatarNumero } from "../../services/formatadores";
-import { colors, metrics, shadows, styles } from "../../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../../styles/globalStyles";
 
 export default function AnaliseDoador() {
+  useThemeRevision();
   const { perfil } = useDoador();
   const { doacoes } = useMinhasDoacoes(perfil.uid);
   const [periodo, setPeriodo] = useState<PeriodoAnalise>("90");

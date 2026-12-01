@@ -1,3 +1,4 @@
+import { obterRevisaoTema } from "../styles/themeRuntime";
 import { Alert } from "../services/alertaUniversal";
 import * as ImagePicker from "expo-image-picker";
 import { extractTextFromImage, isSupported } from "expo-text-extractor";
@@ -11,7 +12,7 @@ import {
     View,
 } from "react-native";
 
-import { colors, shadows } from "../styles/globalStyles";
+import { colors, shadows , useThemeRevision} from "../styles/globalStyles";
 
 type LeitorValidadeProps = {
   onValidadeEncontrada: (validade: string) => void;
@@ -22,6 +23,7 @@ export default function LeitorValidade({
   onValidadeEncontrada,
   onFechar,
 }: LeitorValidadeProps) {
+  useThemeRevision();
   const [carregando, setCarregando] = useState(false);
   const [textoLido, setTextoLido] = useState("");
 
@@ -224,7 +226,7 @@ export default function LeitorValidade({
   );
 }
 
-const styles = StyleSheet.create({
+function criarEstilosLocais() { return StyleSheet.create({
   container: {
     flex: 1,
     padding: 24,
@@ -287,5 +289,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textoSuave,
     lineHeight: 20,
+  },
+}); }
+
+// Os estilos são recriados ao alterar o tema, preservando as telas montadas.
+let cacheEstilosLocais: ReturnType<typeof criarEstilosLocais> | null = null;
+let revisaoEstilosLocais = -1;
+const styles = new Proxy({} as ReturnType<typeof criarEstilosLocais>, {
+  get(_obj, chave) {
+    const rev = obterRevisaoTema();
+    if (!cacheEstilosLocais || revisaoEstilosLocais !== rev) {
+      cacheEstilosLocais = criarEstilosLocais();
+      revisaoEstilosLocais = rev;
+    }
+    return (cacheEstilosLocais as any)[chave];
   },
 });

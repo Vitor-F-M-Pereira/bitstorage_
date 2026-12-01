@@ -18,7 +18,7 @@ import {
   useMinhasDoacoes,
 } from "../../services/doadorService";
 import { formatarDataCurta } from "../../services/formatadores";
-import { colors, metrics, shadows, styles } from "../../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../../styles/globalStyles";
 
 function LinhaNecessidade({ item }: { item: ItemNecessario }) {
   const alta = item.nivel === "alta";
@@ -108,6 +108,7 @@ function LinhaNecessidade({ item }: { item: ItemNecessario }) {
 }
 
 export default function InicioDoador() {
+  useThemeRevision();
   const { perfil } = useDoador();
   const { doacoes, carregando } = useMinhasDoacoes(perfil.uid);
   const { itens, carregando: carregandoItens } = useItensNecessarios();
@@ -135,7 +136,7 @@ export default function InicioDoador() {
           style={{ marginVertical: 24 }}
         />
       ) : (
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 16 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
           <StatTile
             rotulo="Total de doações"
             valor={doacoes.length}

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { auth } from "../services/firebaseConfig";
-import { colors, metrics, shadows, styles } from "../styles/globalStyles";
+import { colors, metrics, shadows, styles , useThemeRevision} from "../styles/globalStyles";
 import LabelBotao from "./LabelBotao";
 import { IconBadge } from "./PageHeader";
 
@@ -18,6 +18,7 @@ const ESPERA_REENVIO = 60;
 
 /** Tela mostrada ao doador enquanto o e-mail não foi confirmado. */
 export default function VerificarEmail({ usuario, aoConfirmar, aoSair }: Props) {
+  useThemeRevision();
   const [verificando, setVerificando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [espera, setEspera] = useState(0);

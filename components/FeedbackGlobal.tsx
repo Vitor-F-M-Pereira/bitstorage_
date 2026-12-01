@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { observarFeedback, type MensagemFeedback } from "../services/feedbackUI";
-import { colors } from "../styles/globalStyles";
+import { colors , useThemeRevision} from "../styles/globalStyles";
 
 /** Mensagens discretas e acessíveis para operações concluídas; confirmações continuam no AlertaGlobal. */
 export default function FeedbackGlobal() {
+  useThemeRevision();
   const [mensagem, setMensagem] = useState<MensagemFeedback | null>(null);
   useEffect(() => observarFeedback(setMensagem), []);
   useEffect(() => {

@@ -3,21 +3,24 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   DrawerContentScrollView,
   DrawerItem,
-  DrawerItemList,
 } from "@react-navigation/drawer";
 import { router } from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View, useWindowDimensions } from "react-native";
 
 import { auth, db } from "../../services/firebaseConfig";
-import { colors } from "../../styles/globalStyles";
+import { colors , useThemeRevision} from "../../styles/globalStyles";
+import SeletorTema from "../../components/SeletorTema";
 import AssistenteFlutuante from "../../components/AssistenteFlutuante";
 import { AssistenteSessaoProvider } from "../../services/AssistenteSessao";
 
 export default function DrawerLayout() {
+  useThemeRevision();
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1120;
   const [tipoUsuario, setTipoUsuario] = useState("");
   const [nomeUsuario, setNomeUsuario] = useState("");
   const [emailUsuario, setEmailUsuario] = useState("");
@@ -149,7 +152,7 @@ export default function DrawerLayout() {
           accessibilityRole="summary"
           accessibilityLabel={`Usuário conectado: ${nomeUsuario}. Perfil: ${perfilFormatado}.`}
           style={{
-            backgroundColor: colors.principalEscuro,
+            backgroundColor: colors.heroFundo,
             borderRadius: 22,
             padding: 16,
             marginHorizontal: 12,
@@ -199,7 +202,7 @@ export default function DrawerLayout() {
                 numberOfLines={1}
                 style={{
                   fontSize: 13,
-                  color: colors.principalClaro,
+                  color: colors.heroSuave,
                   lineHeight: 18,
                 }}
               >
@@ -237,7 +240,54 @@ export default function DrawerLayout() {
           </View>
         </View>
 
-        <DrawerItemList {...props} />
+        {/* Grupos explícitos: facilitam entender o que é compartilhado e o que exige perfil ADM. */}
+        {(() => {
+          const rotaAtual = String(props.state?.routeNames?.[props.state?.index] || "index");
+          type ItemMenu = { nome: string; rotulo: string; icone: React.ComponentProps<typeof Ionicons>["name"] };
+          const compartilhados: ItemMenu[] = [
+            { nome: "index", rotulo: ehCozinheiro ? "Início da cozinha" : "Início", icone: "home-outline" },
+            { nome: "cadastro", rotulo: "Cadastro de produtos", icone: "add-circle-outline" },
+            { nome: "estoque", rotulo: "Estoque", icone: "cube-outline" },
+            { nome: "doacoes", rotulo: "Itens prioritários", icone: "heart-outline" },
+            { nome: "planejamento", rotulo: "Planejamento semanal", icone: "calendar-outline" },
+            { nome: "avisos", rotulo: "Central de avisos", icone: "notifications-outline" },
+          ];
+          const administrativos: ItemMenu[] = [
+            { nome: "solicitacoes_doacao", rotulo: "Avaliar doações", icone: "checkmark-circle-outline" },
+            { nome: "historico", rotulo: "Histórico e relatórios", icone: "time-outline" },
+            { nome: "analise", rotulo: "Análise IA", icone: "analytics-outline" },
+            { nome: "usuarios", rotulo: "Gerenciar usuários", icone: "people-outline" },
+            { nome: "indicadores", rotulo: "Indicadores de desperdício", icone: "bar-chart-outline" },
+            { nome: "dados_simulados", rotulo: "Dados simulados", icone: "flask-outline" },
+          ];
+          const secao = (titulo: string, itens: ItemMenu[]) => (
+            <View key={titulo} style={{ marginBottom: 12 }}>
+              <Text accessibilityRole="header" style={{ marginHorizontal: 22, marginTop: 8, marginBottom: 8,
+                color: colors.textoSuave, fontSize: 12, fontWeight: "900", letterSpacing: 0.6 }}>
+                {titulo}
+              </Text>
+              {itens.map((item) => (
+                <DrawerItem key={item.nome} label={item.rotulo}
+                  focused={rotaAtual === item.nome}
+                  activeBackgroundColor={colors.principal}
+                  activeTintColor={colors.textoClaro}
+                  inactiveTintColor={colors.textoMedio}
+                  labelStyle={{ fontSize: 14, fontWeight: "800" }}
+                  style={{ borderRadius: 12, marginHorizontal: 10, marginVertical: 1, minHeight: 44 }}
+                  icon={({ size, color }) => <Ionicons name={item.icone} size={size} color={color} />}
+                  onPress={() => {
+                    props.navigation.navigate(item.nome);
+                    if (!desktop) props.navigation.closeDrawer();
+                  }}
+                />
+              ))}
+            </View>
+          );
+          return <>
+            {secao("ADMINISTRADOR E COZINHEIRO", compartilhados)}
+            {ehAdministrador && secao("EXCLUSIVO DO ADMINISTRADOR", administrativos)}
+          </>;
+        })()}
 
         <View
           style={{
@@ -249,6 +299,7 @@ export default function DrawerLayout() {
             marginBottom: 10,
           }}
         >
+          <SeletorTema />
           <DrawerItem
             label={saindo ? "Saindo..." : "Sair da conta"}
             accessibilityLabel="Sair da conta"
@@ -281,7 +332,10 @@ export default function DrawerLayout() {
     <Drawer
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
-        headerShown: true,
+        headerShown: !desktop,
+        drawerType: desktop ? "permanent" : "front",
+        swipeEnabled: !desktop,
+        sceneStyle: { backgroundColor: colors.fundo },
 
         headerStyle: {
           backgroundColor: colors.card,
@@ -308,7 +362,7 @@ export default function DrawerLayout() {
 
         drawerStyle: {
           backgroundColor: colors.fundo,
-          width: 290,
+          width: desktop ? 275 : 290,
         },
 
         drawerLabelStyle: {
@@ -380,8 +434,8 @@ export default function DrawerLayout() {
       />
       <Drawer.Screen
         name="modo-cozinha"
-        options={{ title: "Modo cozinha", drawerLabel: "Modo cozinha (simplificado)",
-          drawerItemStyle: ehCozinheiro ? undefined : ocultarDoMenu,
+        options={{ title: "Início da cozinha", drawerLabel: "Início da cozinha",
+          drawerItemStyle: ocultarDoMenu,
           drawerIcon: ({ color, size }) => <Ionicons name="restaurant-outline" size={size} color={color} /> }}
       />
       <Drawer.Screen
@@ -401,7 +455,7 @@ export default function DrawerLayout() {
         options={{
           title: "Assistente BitStorage",
           drawerLabel: "Assistente da cozinha",
-          drawerItemStyle: podeAcessarAreaInterna ? undefined : ocultarDoMenu,
+          drawerItemStyle: ocultarDoMenu,
           drawerIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? "chatbubbles" : "chatbubbles-outline"} color={color} size={size} />
           ),

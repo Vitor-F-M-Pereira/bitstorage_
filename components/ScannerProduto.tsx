@@ -1,3 +1,4 @@
+import { obterRevisaoTema } from "../styles/themeRuntime";
 import { Alert } from "../services/alertaUniversal";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import React, { useState } from "react";
@@ -10,7 +11,7 @@ import {
     View,
 } from "react-native";
 
-import { colors, shadows } from "../styles/globalStyles";
+import { colors, shadows , useThemeRevision} from "../styles/globalStyles";
 
 type ProdutoEscaneado = {
   codigo?: string;
@@ -30,6 +31,7 @@ export default function ScannerProduto({
   onProdutoEncontrado,
   onFechar,
 }: ScannerProdutoProps) {
+  useThemeRevision();
   const [permission, requestPermission] = useCameraPermissions();
   const [escaneado, setEscaneado] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -197,7 +199,7 @@ export default function ScannerProduto({
   );
 }
 
-const styles = StyleSheet.create({
+function criarEstilosLocais() { return StyleSheet.create({
   container: {
     flex: 1,
     padding: 24,
@@ -295,5 +297,19 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 22,
     borderRadius: 14,
+  },
+}); }
+
+// Os estilos são recriados ao alterar o tema, preservando as telas montadas.
+let cacheEstilosLocais: ReturnType<typeof criarEstilosLocais> | null = null;
+let revisaoEstilosLocais = -1;
+const styles = new Proxy({} as ReturnType<typeof criarEstilosLocais>, {
+  get(_obj, chave) {
+    const rev = obterRevisaoTema();
+    if (!cacheEstilosLocais || revisaoEstilosLocais !== rev) {
+      cacheEstilosLocais = criarEstilosLocais();
+      revisaoEstilosLocais = rev;
+    }
+    return (cacheEstilosLocais as any)[chave];
   },
 });

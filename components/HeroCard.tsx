@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Text, View } from "react-native";
 
-import { colors, metrics, shadows } from "../styles/globalStyles";
+import { colors, metrics, shadows , useThemeRevision} from "../styles/globalStyles";
 import { NomeIcone } from "./iconesCampo";
 
 type Props = {
@@ -13,6 +13,7 @@ type Props = {
 
 /** Faixa verde-escura de boas-vindas (texto branco, contraste 8,5:1). */
 export default function HeroCard({ titulo, subtitulo, icone }: Props) {
+  useThemeRevision();
   return (
     <View
       style={{

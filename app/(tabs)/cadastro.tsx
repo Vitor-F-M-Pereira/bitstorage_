@@ -28,7 +28,7 @@ import CampoSelecao from "../../components/CampoSelecao";
 import LeitorValidade from "../../components/LeitorValidade";
 import ScannerProduto from "../../components/ScannerProduto";
 import { db } from "../../services/firebaseConfig";
-import { colors, styles } from "../../styles/globalStyles";
+import { colors, styles , useThemeRevision} from "../../styles/globalStyles";
 import PageHeader from "../../components/PageHeader";
 import LabelBotao from "../../components/LabelBotao";
 import { feedback } from "../../services/feedbackUI";
@@ -143,6 +143,7 @@ type DoadorCadastrado = {
 };
 
 export default function Cadastro() {
+  useThemeRevision();
   const [origem, setOrigem] = useState("Doação");
 
   const [nome, setNome] = useState("");

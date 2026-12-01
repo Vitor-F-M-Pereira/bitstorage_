@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Text, View } from "react-native";
 
-import { colors, metrics, shadows } from "../styles/globalStyles";
+import { colors, metrics, shadows , useThemeRevision} from "../styles/globalStyles";
 
 type NomeIcone = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -16,7 +16,7 @@ export type TomIcone =
   | "roxo";
 
 // Pares fundo/ícone com contraste >= 4.5:1 (WCAG 1.4.3 / 1.4.11).
-export const tonsIcone: Record<TomIcone, { fundo: string; icone: string }> = {
+function criarTonsIcone(): Record<TomIcone, { fundo: string; icone: string }> { return {
   principal: { fundo: colors.principalClaro, icone: colors.principalEscuro },
   secundario: { fundo: colors.secundarioClaro, icone: colors.secundarioEscuro },
   destaque: { fundo: colors.destaqueClaro, icone: colors.destaque },
@@ -24,7 +24,10 @@ export const tonsIcone: Record<TomIcone, { fundo: string; icone: string }> = {
   alerta: { fundo: colors.alertaFundo, icone: colors.alerta },
   perigo: { fundo: colors.perigoFundo, icone: colors.perigo },
   roxo: { fundo: colors.roxoClaro, icone: colors.roxo },
-};
+}; }
+export const tonsIcone = new Proxy({} as Record<TomIcone, { fundo: string; icone: string }>, {
+  get(_obj, chave: TomIcone) { return criarTonsIcone()[chave]; },
+});
 
 type IconBadgeProps = {
   nome: NomeIcone;
@@ -68,6 +71,7 @@ export default function PageHeader({
   icone,
   tom = "principal",
 }: PageHeaderProps) {
+  useThemeRevision();
   return (
     <View
       style={{

@@ -30,13 +30,14 @@ import {
   formatarTelefone,
   mascararData,
 } from "../../services/formatadores";
-import { colors, metrics, styles } from "../../styles/globalStyles";
+import { colors, metrics, styles , useThemeRevision} from "../../styles/globalStyles";
 
 function primeiro(valor: string | string[] | undefined) {
   return Array.isArray(valor) ? valor[0] : valor;
 }
 
 export default function DoarScreen() {
+  useThemeRevision();
   const { perfil } = useDoador();
   const params = useLocalSearchParams<{ item?: string; categoria?: string; unidade?: string }>();
   const { itens } = useItensNecessarios();
